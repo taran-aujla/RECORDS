@@ -54,3 +54,28 @@ plt.imshow(I, cmap='gray')
 plt.title('32 x 32 grayscale image')
 plt.axis('off')
 plt.show()
+
+flat = I.flatten()
+print('Length of flattened vector:', flat.size)
+
+v1 = flat[0:5].reshape(5, 1)
+v2 = flat[5:10].reshape(5, 1)
+print('v1 =', v1.ravel())
+print('v2 =', v2.ravel())
+print('<v1,v2> before Gram-Schmidt =', (v1.T @ v2).item())
+
+def gram_schmidt(V):
+    U = []
+    for v in V.T:
+        u = v.astype(float).copy()
+        for e in U:
+            u -= np.dot(v, e) * e
+        U.append(u / np.linalg.norm(u))
+    return np.array(U).T
+
+V = np.hstack([v1, v2])
+E = gram_schmidt(V)
+print('Orthonormal vectors (columns):\n', E)
+print('<e1,e2> =', round(float(E[:, 0] @ E[:, 1]), 10))
+print('||e1|| =', round(np.linalg.norm(E[:, 0]), 6), '  ||e2|| =', round(np.linalg.norm(E[:, 1]), 6))
+print('E^T E =\n', E.T @ E)
